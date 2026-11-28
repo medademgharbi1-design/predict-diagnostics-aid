@@ -8,18 +8,18 @@ export function parseDetail(detail: unknown): string {
  if (Array.isArray(detail)) return detail.map(item => { if (!item || typeof item !== 'object') return String(item); const row = item as Record<string, unknown>; const field = Array.isArray(row['loc']) ? row['loc'].filter(x => x !== 'body').join('.') : ''; return `${field ? field + ': ' : ''}${String(row['msg'] ?? 'Invalid value')}`; }).join('\n');
  return '';
 }
-async function request(path: string, body?: unknown, timeout = 30000): Promise<unknown> {
+async function request(path: string, body?: unknown, timeout = 30000, expectedStatus?: number): Promise<unknown> {
  const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), timeout);
  try {
   const response = await fetch(getBaseUrl() + path, { signal: controller.signal, ...(body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
   const raw = await response.text(); let data: unknown;
   try { data = JSON.parse(raw); } catch { throw new ApiError(response.ok ? 'format' : 'http', `HTTP ${response.status}`); }
-  if (!response.ok) { const detail = data && typeof data === 'object' ? parseDetail((data as Record<string, unknown>)['detail']) : ''; throw new ApiError('http', `HTTP ${response.status}${detail ? '\n' + detail : ''}`); }
+  if (!response.ok || (expectedStatus !== undefined && response.status !== expectedStatus)) { const detail = data && typeof data === 'object' ? parseDetail((data as Record<string, unknown>)['detail']) : ''; throw new ApiError('http', `HTTP ${response.status}${detail ? '\n' + detail : ''}`); }
   return data;
  } catch (error) { if (error instanceof ApiError) throw error; if (controller.signal.aborted) throw new ApiError('timeout', 'Timeout'); throw new ApiError('network', 'Network'); }
  finally { clearTimeout(timer); }
 }
-export async function testHealth(): Promise<void> { const data = await request('/api/health', undefined, 5000); if (!data || typeof data !== 'object' || (data as Record<string, unknown>)['status'] !== 'ok') throw new ApiError('format', 'Health'); }
+export async function testHealth(): Promise<void> { const data = await request('/api/health', undefined, 5000, 200); if (!data || typeof data !== 'object' || (data as Record<string, unknown>)['status'] !== 'ok') throw new ApiError('format', 'Health'); }
 export async function predict(body: Telemetry): Promise<PredictionResponse> {
  const data = await request('/api/predict', body) as Partial<PredictionResponse> | null;
  if (!data || typeof data.predicted_class !== 'string' || !Number.isFinite(data.confidence) || !data.probabilities || typeof data.probabilities !== 'object' || Array.isArray(data.probabilities) || !Object.values(data.probabilities).every(x => typeof x === 'number' && Number.isFinite(x)) || !Array.isArray(data.anomalous_features) || !data.anomalous_features.every(x => typeof x === 'string')) throw new ApiError('format', 'Prediction');

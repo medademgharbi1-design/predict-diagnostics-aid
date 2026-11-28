@@ -1,5 +1,6 @@
 # Implementation roadmap
-- [ ] Industrial bilingual workspace and theme controls
-- [ ] Configurable API client, validation, connection testing, and mock mode
-- [ ] Telemetry presets, prediction results, and contextual maintenance chat
-- [ ] Tests and desktop/mobile flow verification
+- [x] Match the newly uploaded compact workspace reference
+- [x] Industrial bilingual workspace and theme controls
+- [x] Configurable API client, validation, connection testing, and mock mode
+- [x] Telemetry presets, prediction results, and contextual maintenance chat
+- [x] Tests and desktop/mobile flow verification
