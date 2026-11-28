@@ -24,3 +24,32 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+### Connect to the FastAPI backend
+
+Start the backend from the repository root in a separate terminal:
+
+```powershell
+cd backend
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+In another terminal, start the frontend:
+
+```powershell
+cd frontend
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+In development, the frontend sends API requests through Vite's same-origin
+`/api` proxy to `http://127.0.0.1:8000`. This also works when the frontend is
+opened through an HTTPS port-forwarding tunnel, without exposing the backend
+port or requiring browser CORS access. Keep the backend running in its separate
+terminal.
+
+For a deployed frontend, set `VITE_API_BASE_URL` to the backend's HTTPS URL and
+add the exact deployed frontend origin to the backend's `CORS_ORIGINS` setting.

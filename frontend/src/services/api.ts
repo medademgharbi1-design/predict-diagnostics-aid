@@ -1,7 +1,22 @@
 import type { PredictionResponse, RagRequest, RagResponse, Telemetry } from '@/features/diagnostics/model';
-export function resolveBaseUrl(stored: string | null, env: string | undefined): string { return (stored?.trim() || env?.trim() || 'http://localhost:8000').replace(/\/+$/, ''); }
+export function resolveBaseUrl(stored: string | null, env: string | undefined, isDevelopment = import.meta.env.DEV): string {
+ const saved = stored?.trim();
+ const configured = env?.trim();
+ const normalized = configured?.replace(/\/+$/, '');
+ const savedUrl = saved?.replace(/\/+$/, '');
+ const localBackendUrls = ['http://localhost:8000', 'http://127.0.0.1:8000'];
+ if (isDevelopment && (!savedUrl || localBackendUrls.includes(savedUrl)) && (!normalized || localBackendUrls.includes(normalized))) return '';
+ if (savedUrl) return savedUrl;
+ return normalized || 'http://localhost:8000';
+}
 export function getBaseUrl(): string { return resolveBaseUrl(typeof window === 'undefined' ? null : localStorage.getItem('API_BASE_URL'), import.meta.env['VITE_API_BASE_URL']); }
-export function saveBaseUrl(value: string) { const url = new URL(value); if (!['http:', 'https:'].includes(url.protocol)) throw new Error('URL'); localStorage.setItem('API_BASE_URL', value.trim().replace(/\/+$/, '')); }
+export function saveBaseUrl(value: string) {
+ const trimmed = value.trim();
+ if (!trimmed) { localStorage.removeItem('API_BASE_URL'); return; }
+ const url = new URL(trimmed);
+ if (!['http:', 'https:'].includes(url.protocol)) throw new Error('URL');
+ localStorage.setItem('API_BASE_URL', trimmed.replace(/\/+$/, ''));
+}
 export class ApiError extends Error { constructor(public kind: 'http' | 'network' | 'timeout' | 'format', message: string) { super(message); } }
 export function parseDetail(detail: unknown): string {
  if (typeof detail === 'string') return detail;

@@ -1,0 +1,19 @@
+{
+  "source_csv": "C:\\Users\\gharb\\OneDrive\\Bureau\\ADEM\\predict-diagnostics-aid\\data\\raw\\mesures_capteurs.csv",
+  "split": "80_train_20_test",
+  "train_rows": 80448,
+  "test_rows": 20112,
+  "best_model": "xgboost",
+  "test_metrics": {
+    "xgboost": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    "lightgbm": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  }
+}
