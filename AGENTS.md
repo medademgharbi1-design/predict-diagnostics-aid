@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep external motor-service requests in `src/services/api.ts`; this centralizes URL resolution, timeouts, response validation, and readable errors without exposing service secrets.
+- Keep bilingual telemetry definitions and deterministic offline simulations in browser-safe domain modules; this lets forms and tests share the same API contract.
+- Render the diagnostics workspace at the index route and use React Markdown without raw HTML for assistant responses; this preserves safe rendering and a single operator workspace.
